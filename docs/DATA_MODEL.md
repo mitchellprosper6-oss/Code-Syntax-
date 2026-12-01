@@ -212,10 +212,14 @@ whose id isn't in `meta.projectPacks` yet, after the skill packs:
   device isn't filled with long-finished work. The pack is still marked as run.
 - A tracker with no sections and no skills (after *Delete all data*) is left empty.
 - Project packs are not in `seed.json`; they run straight after the first seed, like on any other visit.
+- `merge: true` updates a project instead of skipping it: matched by title (or `match.titles`), or by `match.module` and
+  `match.type` on a project that isn't submitted or done. Missing tasks are added by name, `appendDescription` goes below
+  the description, and a not-started project becomes in progress. With no match, it is added.
 
 | Pack | Adds |
 |---|---|
 | `2026-12-studio-projects` | Uni projects due 15 Dec 2026 (Studio Practice): **Bus stop**, **Column** and **Flat-pack spray-paint booth**, each with dated tasks; and **Engineering design idea: finish my concepts** (Engineering Design, due 3 Dec 2026). Added until 31 Dec 2026. |
+| `2026-12-engineering-design-plan` | Merges an Engineering Design plan: *do the maths* and *make my CAD model* into **Engineering design idea: finish my concepts** (3 Dec), and the team steps and design-spec items into **Engineering Design Assessment (project report)** (15 Dec). Added until 31 Dec 2026. |
 
 ## Exam packs
 Exam details added after the first seed live in [`js/exam-packs.js`](../js/exam-packs.js). `applyExamPacks` runs

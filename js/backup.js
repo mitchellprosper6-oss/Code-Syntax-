@@ -1,7 +1,7 @@
 // Seed loading, export and import. Uses only the db.js data layer.
 
 import * as db from './db.js';
-import { uid, today, hasDate } from './util.js';
+import { uid, today, hasDate, isClosed } from './util.js';
 import { newProject, newExam, newSkill, newLandmark, newTask, newTopic } from './model.js';
 import { SKILL_PACKS, normName } from './skill-packs.js';
 import { PROJECT_PACKS } from './project-packs.js';
@@ -116,6 +116,9 @@ export async function applySkillPacks() {
 /**
  * Add project packs that haven't run in this browser yet. A project is added only if no project
  * has the same title, so existing projects and their progress are left exactly as they are.
+ * An entry with `merge: true` instead adds its missing tasks (by name) to the matching project,
+ * appends `appendDescription` below the existing description, and moves a not-started project
+ * to in progress; with no match, it is added as a new project.
  */
 export async function applyProjectPacks() {
   const done = (await db.getMeta('projectPacks', [])) || [];
@@ -126,14 +129,30 @@ export async function applyProjectPacks() {
   const inUse = (await db.getAll('sections')).length || (await db.getAll('skills')).length;
   if (inUse) {
     const projects = await db.getAll('projects');
-    const have = new Set(projects.map((p) => normName(p.title)));
     for (const pack of todo) {
       if (pack.addUntil && today() > pack.addUntil) continue;
       for (const def of pack.projects) {
-        if (have.has(normName(def.title))) continue;
-        const rec = await db.put('projects', newProject({ ...def, tasks: (def.tasks || []).map((t) => newTask(t)) }));
-        have.add(normName(rec.title));
-        added.push(rec.title);
+        const { merge, match = {}, appendDescription, ...fields } = def;
+        const titles = [fields.title, ...(match.titles || [])].map(normName);
+        let p = projects.find((x) => titles.includes(normName(x.title)));
+        if (!p && merge && match.module) {
+          p = projects.find((x) => normName(x.module) === normName(match.module) && (!match.type || x.type === match.type) && !isClosed(x));
+        }
+        if (!p) {
+          const description = [fields.description, appendDescription].filter(Boolean).join('\n\n');
+          const rec = await db.put('projects', newProject({ ...fields, description, tasks: (fields.tasks || []).map((t) => newTask(t)) }));
+          projects.push(rec);
+          added.push(rec.title);
+          continue;
+        }
+        if (!merge) continue;
+        const have = new Set((p.tasks || []).map((t) => normName(t.name)));
+        const upd = { ...p, tasks: [...(p.tasks || []), ...(fields.tasks || []).filter((t) => !have.has(normName(t.name))).map((t) => newTask(t))] };
+        const cur = (p.description || '').trim();
+        if (appendDescription && !cur.includes(appendDescription)) upd.description = cur ? `${cur}\n\n${appendDescription}` : appendDescription;
+        if (p.status === 'not-started') upd.status = 'in-progress';
+        Object.assign(p, await db.put('projects', upd));
+        added.push(p.title);
       }
     }
   }
