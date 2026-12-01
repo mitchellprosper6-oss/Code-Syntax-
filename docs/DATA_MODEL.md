@@ -148,6 +148,7 @@ Computational Modelling, and Robotics.
 | `lastExport` | ISO timestamp of the last export. Drives the 14-day reminder. |
 | `lists` | `{ projectTypes: string[], examTypes: string[] }` |
 | `skillPacks` | Ids of the skill packs already applied in this browser (see below). |
+| `projectPacks` | Ids of the project packs already applied in this browser (see below). |
 
 ## localStorage (per device, not in backups)
 | Key | Value |
@@ -198,3 +199,19 @@ HyperMesh…), even when two tools do similar jobs.
 | `2026-11-design-tools` | **Moves Ansys (simulation)** from Design → CAD design to Computational Modelling → *Simulation software*, next to Abaqus and HyperMesh, keeping its progress. Adds **Siemens NX**, **Autodesk Alias** (Class-A surfacing) and **Blender (rendering)** (rendering and product placement) to Design → CAD design, and **Sketchbook (digital drawing)** (formerly Autodesk SketchBook) to Design → Drawing. (Since this pack, `2026-11-skills` adds a missing Ansys straight into Simulation software.) |
 
 The Skills Obsidian vault (`Documents/Skills` on the laptop) mirrors these sections, sub-groups and skills as folders, with one hub note per skill (`00 <Skill>.md`). Uni Work has no folders there: its notes stay in the Design Engineering vault.
+
+## Project packs
+Projects added after the first seed live in [`js/project-packs.js`](../js/project-packs.js), in the seed format
+plus a `tasks` list of `{ name, due }`. On start-up (and after an import), `applyProjectPacks` runs each pack
+whose id isn't in `meta.projectPacks` yet, after the skill packs:
+
+- A project is added only if no project has the same title (compared like skill names). Existing projects,
+  their tasks and progress are never changed.
+- `addUntil` (YYYY-MM-DD): a tracker first opened after this date doesn't get the pack's projects, so a new
+  device isn't filled with long-finished work. The pack is still marked as run.
+- A tracker with no sections and no skills (after *Delete all data*) is left empty.
+- Project packs are not in `seed.json`; they run straight after the first seed, like on any other visit.
+
+| Pack | Adds |
+|---|---|
+| `2026-12-studio-projects` | Uni projects due 15 Dec 2026 (Studio Practice): **Bus stop**, **Column** and **Flat-pack spray-paint booth**, each with dated tasks; and **Engineering design idea: finish my concepts** (Engineering Design, due 3 Dec 2026). Added until 31 Dec 2026. |

@@ -2,8 +2,9 @@
 
 import * as db from './db.js';
 import { uid, today } from './util.js';
-import { newProject, newExam, newSkill, newLandmark } from './model.js';
+import { newProject, newExam, newSkill, newLandmark, newTask } from './model.js';
 import { SKILL_PACKS, normName } from './skill-packs.js';
+import { PROJECT_PACKS } from './project-packs.js';
 
 export async function seedIfFirstRun() {
   if (await db.getMeta('seeded', false)) return false;
@@ -111,6 +112,34 @@ export async function applySkillPacks() {
   return added;
 }
 
+/**
+ * Add project packs that haven't run in this browser yet. A project is added only if no project
+ * has the same title, so existing projects and their progress are left exactly as they are.
+ */
+export async function applyProjectPacks() {
+  const done = (await db.getMeta('projectPacks', [])) || [];
+  const todo = PROJECT_PACKS.filter((p) => !done.includes(p.id));
+  if (!todo.length) return [];
+  const added = [];
+  // A tracker with nothing in it (e.g. after "Delete all data") stays empty.
+  const inUse = (await db.getAll('sections')).length || (await db.getAll('skills')).length;
+  if (inUse) {
+    const projects = await db.getAll('projects');
+    const have = new Set(projects.map((p) => normName(p.title)));
+    for (const pack of todo) {
+      if (pack.addUntil && today() > pack.addUntil) continue;
+      for (const def of pack.projects) {
+        if (have.has(normName(def.title))) continue;
+        const rec = await db.put('projects', newProject({ ...def, tasks: (def.tasks || []).map((t) => newTask(t)) }));
+        have.add(normName(rec.title));
+        added.push(rec.title);
+      }
+    }
+  }
+  await db.setMeta('projectPacks', [...done, ...todo.map((p) => p.id)]);
+  return added;
+}
+
 /** Upgrade data saved by older versions of the site. */
 export async function migrate() {
   const v = (await db.getMeta('schemaVersion', 1)) || 1;
@@ -122,6 +151,7 @@ export async function migrate() {
   }
   if (v < db.SCHEMA_VERSION) await db.setMeta('schemaVersion', db.SCHEMA_VERSION);
   await applySkillPacks();
+  await applyProjectPacks();
 }
 
 // ---------- export ----------
