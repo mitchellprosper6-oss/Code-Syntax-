@@ -149,6 +149,7 @@ Computational Modelling, and Robotics.
 | `lists` | `{ projectTypes: string[], examTypes: string[] }` |
 | `skillPacks` | Ids of the skill packs already applied in this browser (see below). |
 | `projectPacks` | Ids of the project packs already applied in this browser (see below). |
+| `examPacks` | Ids of the exam packs already applied in this browser (see below). |
 
 ## localStorage (per device, not in backups)
 | Key | Value |
@@ -215,3 +216,20 @@ whose id isn't in `meta.projectPacks` yet, after the skill packs:
 | Pack | Adds |
 |---|---|
 | `2026-12-studio-projects` | Uni projects due 15 Dec 2026 (Studio Practice): **Bus stop**, **Column** and **Flat-pack spray-paint booth**, each with dated tasks; and **Engineering design idea: finish my concepts** (Engineering Design, due 3 Dec 2026). Added until 31 Dec 2026. |
+
+## Exam packs
+Exam details added after the first seed live in [`js/exam-packs.js`](../js/exam-packs.js). `applyExamPacks` runs
+after the project packs, once per pack (`meta.examPacks`). An exam is matched by title (or `match.titles`), or by
+`match.module` and `match.type` on an exam that is still TBC or dated within two weeks of the pack's date. A match
+is filled in, never replaced:
+
+- the title changes only when it was matched by title, so an exam you renamed keeps its name;
+- the date is set only while it is still TBC;
+- `formatNotes` and `syllabus` are filled in, or appended below your own text (text in `match.placeholders` is replaced);
+- topics are added only if no topic has the same name, so existing topics and ratings stay.
+
+With no match the exam is added. `addUntil` skips the pack on a tracker first opened after that date.
+
+| Pack | Does |
+|---|---|
+| `2026-12-ems412u-final` | Turns the seed's *In-person QM+ maths quiz* into **EMS412U final exam (Assessment 2, 60%)** on 12 Jan 2027: format and rules, what each lecturer said to revise, what the formula sheet covers, and 18 topics (calculus, linear algebra, statics, Python, typing maths in QMPlus). |

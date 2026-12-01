@@ -1,10 +1,11 @@
 // Seed loading, export and import. Uses only the db.js data layer.
 
 import * as db from './db.js';
-import { uid, today } from './util.js';
-import { newProject, newExam, newSkill, newLandmark, newTask } from './model.js';
+import { uid, today, hasDate } from './util.js';
+import { newProject, newExam, newSkill, newLandmark, newTask, newTopic } from './model.js';
 import { SKILL_PACKS, normName } from './skill-packs.js';
 import { PROJECT_PACKS } from './project-packs.js';
+import { EXAM_PACKS } from './exam-packs.js';
 
 export async function seedIfFirstRun() {
   if (await db.getMeta('seeded', false)) return false;
@@ -140,6 +141,58 @@ export async function applyProjectPacks() {
   return added;
 }
 
+/**
+ * Apply exam packs that haven't run in this browser yet. A matched exam is filled in, never
+ * replaced: its existing topics, ratings, notes and firm date stay (see js/exam-packs.js).
+ */
+export async function applyExamPacks() {
+  const done = (await db.getMeta('examPacks', [])) || [];
+  const todo = EXAM_PACKS.filter((p) => !done.includes(p.id));
+  if (!todo.length) return [];
+  const changed = [];
+  // A tracker with nothing in it (e.g. after "Delete all data") stays empty.
+  const inUse = (await db.getAll('sections')).length || (await db.getAll('skills')).length;
+  if (inUse) {
+    const exams = await db.getAll('exams');
+    for (const pack of todo) {
+      if (pack.addUntil && today() > pack.addUntil) continue;
+      for (const def of pack.exams) {
+        const { match = {}, topics = [], ...fields } = def;
+        const titles = [fields.title, ...(match.titles || [])].map(normName);
+        let e = exams.find((x) => titles.includes(normName(x.title)));
+        const byTitle = !!e;
+        if (!e && match.module) {
+          // Same module and type: prefer one still TBC, else one dated within two weeks of the pack's date.
+          const cands = exams.filter((x) => normName(x.module) === normName(match.module) && (!match.type || x.type === match.type));
+          const near = (x) => hasDate(x.date) && hasDate(fields.date) && Math.abs(Date.parse(x.date.date) - Date.parse(fields.date.date)) <= 14 * 864e5;
+          e = cands.find((x) => !hasDate(x.date)) || cands.find(near);
+        }
+        if (!e) {
+          const rec = await db.put('exams', newExam({ ...fields, topics: topics.map((t) => newTopic(t)) }));
+          exams.push(rec);
+          changed.push(rec.title);
+          continue;
+        }
+        const upd = { ...e };
+        if (byTitle) upd.title = fields.title;
+        if (!hasDate(e.date) && fields.date) upd.date = fields.date;
+        for (const k of ['formatNotes', 'syllabus']) {
+          const cur = (e[k] || '').trim();
+          const add = (fields[k] || '').trim();
+          if (!add || cur.includes(add)) continue;
+          upd[k] = !cur || (match.placeholders || []).includes(cur) ? add : `${cur}\n\n${add}`;
+        }
+        const have = new Set((e.topics || []).map((t) => normName(t.name)));
+        upd.topics = [...(e.topics || []), ...topics.filter((t) => !have.has(normName(t))).map((t) => newTopic(t))];
+        Object.assign(e, await db.put('exams', upd));
+        changed.push(upd.title);
+      }
+    }
+  }
+  await db.setMeta('examPacks', [...done, ...todo.map((p) => p.id)]);
+  return changed;
+}
+
 /** Upgrade data saved by older versions of the site. */
 export async function migrate() {
   const v = (await db.getMeta('schemaVersion', 1)) || 1;
@@ -152,6 +205,7 @@ export async function migrate() {
   if (v < db.SCHEMA_VERSION) await db.setMeta('schemaVersion', db.SCHEMA_VERSION);
   await applySkillPacks();
   await applyProjectPacks();
+  await applyExamPacks();
 }
 
 // ---------- export ----------
