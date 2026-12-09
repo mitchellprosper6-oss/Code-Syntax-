@@ -10,6 +10,10 @@
 // `match.module` and `match.type` on a project that isn't submitted or done. Missing tasks are added
 // (matched by name), `appendDescription` goes below the existing description, and a not-started
 // project becomes in progress. Nothing else changes. With no match, the project is added.
+//
+// `retime` (on a pack) moves deadlines before the pack's projects are added: every open project in
+// `category`, outside `exceptModules`, due from `dueFrom` (default today) up to `deadline`, gets that deadline, and its
+// unticked dated tasks are spread over the `windows` ([from, to] date ranges), in their old order.
 
 export const PROJECT_PACKS = [
   {
@@ -128,6 +132,92 @@ export const PROJECT_PACKS = [
           { name: 'Do the maths on how it will be better (me)', due: '2026-12-10' },
           { name: 'Make the final CAD design', due: '2026-12-11' },
           { name: 'If we get a higher budget: what would make it even better', due: '2026-12-12' },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: '2026-12-january-plan',
+    addUntil: '2027-01-13',
+    // Everything else moves to Fri 22 Jan, except Engineering Design (report due Tue 15 Dec) and the exams.
+    // Unticked tasks go to the days around the exams: before revision starts, and after the last exam.
+    retime: {
+      deadline: '2027-01-22',
+      dueFrom: '2026-12-09', // the day this was asked for: earlier deadlines (already past) stay as they are
+      category: 'uni',
+      exceptModules: ['Engineering Design'],
+      windows: [['2026-12-16', '2026-12-20'], ['2027-01-14', '2027-01-21']],
+    },
+    projects: [
+      {
+        title: 'Redesigning packaging to enhance grip',
+        module: 'Studio Practice', category: 'uni', type: 'Coursework', status: 'in-progress',
+        deadline: { date: '2027-01-22', tbc: false, approxMonth: null },
+        description:
+          'Redesign the packaging of everyday essentials so it is easier to grip and open, ' +
+          'to promote independence for people who are disabled, older or young.',
+        tasks: [
+          { name: 'Research everyday essentials whose packaging is hard to grip or open', due: '2026-12-16' },
+          { name: 'Who struggles and why: disabled, older and young users (grip strength, hand size, dexterity)', due: '2026-12-17' },
+          { name: 'Choose 2–3 products to redesign', due: '2026-12-18' },
+          { name: 'Grip analysis: forces, hand sizes, textures and opening methods', due: '2026-12-19' },
+          { name: 'Concept sketches for a better grip', due: '2026-12-20' },
+          { name: 'Prototype the strongest concept', due: '2027-01-15' },
+          { name: 'Test with users and refine', due: '2027-01-18' },
+          { name: 'Final model and presentation board', due: '2027-01-21' },
+        ],
+      },
+      {
+        title: 'January exams revision (EMS412U + EMS430U)',
+        module: 'EMS412U + EMS430U', category: 'uni', type: 'Personal project', status: 'not-started',
+        deadline: { date: '2027-01-13', tbc: false, approxMonth: null },
+        description:
+          'A different focus each week from Mon 21 Dec. The daily sessions are in each exam\'s Revision plan, ' +
+          'and each topic page links to its notes in the uni vault. Finish all the Python exercises, the vault tests, ' +
+          'the practice sets and the mock exams before EMS412U (Tue 12 Jan) and EMS430U (Wed 13 Jan). ' +
+          'Rest days: 25 Dec and 1 Jan.',
+        tasks: [
+          { name: 'Check your exam rooms, seats and times on your personal exam timetable', due: '2026-12-21' },
+          { name: 'Week 1 focus (21–27 Dec): calculus (functions, differentiation, partial derivatives, series) · Materials weeks 1–3 · Python W01–W04', due: '2026-12-21' },
+          { name: 'Python: Core Python + W01–W02 exercises (01–20)', due: '2026-12-22' },
+          { name: 'Materials: MCQ Practice W1–3 (vault)', due: '2026-12-24' },
+          { name: 'Python: W03–W04 exercises (21–40)', due: '2026-12-24' },
+          { name: 'Cumulative Test Weeks 1–5 (vault)', due: '2026-12-27' },
+          { name: 'Materials: Mocks 01–03, core (vault)', due: '2026-12-27' },
+          { name: 'Practice set: calculus (on the site)', due: '2026-12-27' },
+          { name: 'Practice set: Materials weeks 1–3 (on the site)', due: '2026-12-27' },
+          { name: 'Week 2 focus (28 Dec – 3 Jan): integration and double integrals · all of statics · Materials weeks 4–6 · Python W05–W09, FP1, FP3, FP4', due: '2026-12-28' },
+          { name: 'Python: W05–W06 exercises (41–60)', due: '2026-12-28' },
+          { name: 'Python: FP1 functions, loops and numerical methods', due: '2026-12-29' },
+          { name: 'Python: W08–W09 exercises (61–78)', due: '2026-12-30' },
+          { name: 'Python: FP3 statics solvers', due: '2026-12-31' },
+          { name: 'Materials: MCQ Practice W4–6 (vault)', due: '2026-12-31' },
+          { name: 'Python: FP4 beam solvers', due: '2027-01-02' },
+          { name: 'Weekly Mixed Tests W6–W8 (vault)', due: '2027-01-03' },
+          { name: 'Materials: Mocks 04–07, core (vault)', due: '2027-01-03' },
+          { name: 'Practice set: statics (on the site)', due: '2027-01-03' },
+          { name: 'Practice set: Materials weeks 4–6 (on the site)', due: '2027-01-03' },
+          { name: 'Week 3 focus (4–10 Jan): linear algebra · Materials weeks 8–11 · Python W10–W12, FP2, FP5–FP7 · first mock exams', due: '2027-01-04' },
+          { name: 'Python: W10–W12 exercises (79–102)', due: '2027-01-04' },
+          { name: 'Python: FP2 matrices and linear systems', due: '2027-01-05' },
+          { name: 'Python: Practice Test Weeks 9–12 (60 min, timed)', due: '2027-01-06' },
+          { name: 'Python: FP5 materials science calculators', due: '2027-01-06' },
+          { name: 'Materials: the lecturer\'s Example Exam 1 on QMplus, timed, then check it with the vault question map', due: '2027-01-06' },
+          { name: 'Python: FP6 advanced methods', due: '2027-01-07' },
+          { name: 'Python: FP7 mixed mock test (timed)', due: '2027-01-07' },
+          { name: 'Materials: Mocks 08–10, niche (vault)', due: '2027-01-07' },
+          { name: 'Practice set: linear algebra (on the site)', due: '2027-01-07' },
+          { name: 'Practice set: Materials weeks 8–11 (on the site)', due: '2027-01-07' },
+          { name: 'Weekly Mixed Tests W9–W12 (vault)', due: '2027-01-08' },
+          { name: 'Materials: the EMS430U weekly quizzes on QMplus (they count for engagement)', due: '2027-01-08' },
+          { name: 'EMS430U: check on QMplus whether printed notes are allowed; if so, print the lookup and equation sheets', due: '2027-01-08' },
+          { name: 'EMS412U mock exam A (2 h, timed)', due: '2027-01-08' },
+          { name: 'EMS430U mock exam A (2 h, timed)', due: '2027-01-09' },
+          { name: 'EMS412U mock exam B (2 h, timed)', due: '2027-01-10' },
+          { name: 'Exam week (11–13 Jan): mocks, the formula sheet, weakest topics, typing maths in QMPlus, EMS430U lookup sheets', due: '2027-01-11' },
+          { name: 'EMS430U mock exam B (2 h, timed)', due: '2027-01-11' },
+          { name: 'EMS412U mock exam C (2 h, timed, if there\'s time)', due: '2027-01-11' },
         ],
       },
     ],

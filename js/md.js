@@ -1,6 +1,6 @@
 // Tiny, safe Markdown renderer for study notes and AI answers.
 // Escapes all HTML first, then supports: # headings, lists, **bold**, *italic*, `code`,
-// ``` code blocks, > quotes, [links](https://…), --- rules, tables are shown as preformatted text.
+// ``` code blocks, > quotes, [links](https://… or obsidian://…), --- rules, tables are shown as preformatted text.
 
 import { esc } from './util.js';
 
@@ -9,7 +9,7 @@ function inline(s) {
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\(((?:https?|obsidian):\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="wikilink">$1</span>');
 }
 

@@ -114,6 +114,30 @@ export async function applySkillPacks() {
 }
 
 /**
+ * Move one project's deadline and spread its unticked dated tasks over the pack's day windows,
+ * keeping their order. Returns the updated record, or null when the project isn't affected:
+ * only open projects in `category`, outside `exceptModules`, due from `dueFrom` (default today) up to the new deadline.
+ */
+function retimeProject(p, rt) {
+  const t = today();
+  if (rt.category && p.category !== rt.category) return null;
+  if (isClosed(p) || !hasDate(p.deadline)) return null;
+  if ((rt.exceptModules || []).some((m) => normName(m) === normName(p.module))) return null;
+  if (p.deadline.date < (rt.dueFrom || t) || p.deadline.date >= rt.deadline) return null;
+  const days = [];
+  for (const [from, to] of rt.windows || []) {
+    for (const d = new Date(`${from}T12:00`); d <= new Date(`${to}T12:00`); d.setDate(d.getDate() + 1)) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (iso >= t && iso < rt.deadline) days.push(iso);
+    }
+  }
+  const tasks = (p.tasks || []).map((x) => ({ ...x }));
+  const move = tasks.map((x, i) => ({ x, i })).filter(({ x }) => !x.done && x.due).sort((a, b) => a.x.due.localeCompare(b.x.due) || a.i - b.i);
+  if (days.length) move.forEach(({ x }, k) => { x.due = days[Math.max(0, Math.floor(((k + 1) * days.length) / move.length) - 1)]; });
+  return { ...p, deadline: { date: rt.deadline, tbc: false, approxMonth: null }, tasks };
+}
+
+/**
  * Add project packs that haven't run in this browser yet. A project is added only if no project
  * has the same title, so existing projects and their progress are left exactly as they are.
  * An entry with `merge: true` instead adds its missing tasks (by name) to the matching project,
@@ -131,7 +155,13 @@ export async function applyProjectPacks() {
     const projects = await db.getAll('projects');
     for (const pack of todo) {
       if (pack.addUntil && today() > pack.addUntil) continue;
-      for (const def of pack.projects) {
+      if (pack.retime) {
+        for (const p of projects) {
+          const rec = retimeProject(p, pack.retime);
+          if (rec) Object.assign(p, await db.put('projects', rec));
+        }
+      }
+      for (const def of pack.projects || []) {
         const { merge, match = {}, appendDescription, ...fields } = def;
         const titles = [fields.title, ...(match.titles || [])].map(normName);
         let p = projects.find((x) => titles.includes(normName(x.title)));
@@ -160,6 +190,46 @@ export async function applyProjectPacks() {
   return added;
 }
 
+/** Fill empty topic notes from a {topic name: Markdown} map. Notes you've written are never replaced. */
+function withTopicNotes(topics, topicNotes) {
+  if (!topicNotes) return topics;
+  const byName = new Map(Object.entries(topicNotes).map(([k, v]) => [normName(k), v]));
+  return topics.map((t) => (!String(t.notes || '').trim() && byName.has(normName(t.name)) ? { ...t, notes: byName.get(normName(t.name)) } : t));
+}
+
+/**
+ * Write an exam's revision plan from a pack: keep the finished and past sessions of any existing plan,
+ * replace its future unfinished ones with the pack's sessions from today on. Sessions whose topic
+ * isn't on the exam (e.g. you deleted it) are skipped.
+ */
+async function writePlan(exam, plan) {
+  if (!plan) return;
+  const t = today();
+  const byName = new Map((exam.topics || []).map((x) => [normName(x.name), x.id]));
+  const existing = await db.get('plans', exam.id);
+  const keep = (existing?.items || []).filter((it) => it.done || it.date < t);
+  const items = plan.items
+    .filter(([date]) => date >= t)
+    .map(([date, name, kind, minutes]) => {
+      const topicId = name ? byName.get(normName(name)) : null;
+      return name && !topicId ? null : { id: uid(), date, topicId, kind, minutes, done: false, doneAt: null };
+    })
+    .filter(Boolean);
+  if (!items.length && !existing) return;
+  await db.put('plans', { ...(existing || {}), id: exam.id, examId: exam.id, settings: plan.settings, items: [...keep, ...items].sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
+/** Add empty practice tests linked to an exam, unless a test with the same title exists. */
+async function addTests(exam, tests) {
+  if (!tests?.length) return;
+  const have = new Set((await db.getAll('tests')).map((x) => normName(x.title)));
+  for (const t of tests) {
+    if (have.has(normName(t.title))) continue;
+    await db.put('tests', { title: t.title, description: t.description ?? 'Questions to be added.', examId: exam.id, timeLimitMin: t.timeLimitMin ?? null, questions: [] });
+    have.add(normName(t.title));
+  }
+}
+
 /**
  * Apply exam packs that haven't run in this browser yet. A matched exam is filled in, never
  * replaced: its existing topics, ratings, notes and firm date stay (see js/exam-packs.js).
@@ -186,24 +256,29 @@ export async function applyExamPacks() {
           const near = (x) => hasDate(x.date) && hasDate(fields.date) && Math.abs(Date.parse(x.date.date) - Date.parse(fields.date.date)) <= 14 * 864e5;
           e = cands.find((x) => !hasDate(x.date)) || cands.find(near);
         }
+        const { topicNotes, plan, tests, ...base } = fields;
         if (!e) {
-          const rec = await db.put('exams', newExam({ ...fields, topics: topics.map((t) => newTopic(t)) }));
+          const rec = await db.put('exams', newExam({ ...base, topics: withTopicNotes(topics.map((t) => newTopic(t)), topicNotes) }));
           exams.push(rec);
+          await writePlan(rec, plan);
+          await addTests(rec, tests);
           changed.push(rec.title);
           continue;
         }
         const upd = { ...e };
-        if (byTitle) upd.title = fields.title;
-        if (!hasDate(e.date) && fields.date) upd.date = fields.date;
+        if (byTitle) upd.title = base.title;
+        if (!hasDate(e.date) && base.date) upd.date = base.date;
         for (const k of ['formatNotes', 'syllabus']) {
           const cur = (e[k] || '').trim();
-          const add = (fields[k] || '').trim();
+          const add = (base[k] || '').trim();
           if (!add || cur.includes(add)) continue;
           upd[k] = !cur || (match.placeholders || []).includes(cur) ? add : `${cur}\n\n${add}`;
         }
         const have = new Set((e.topics || []).map((t) => normName(t.name)));
-        upd.topics = [...(e.topics || []), ...topics.filter((t) => !have.has(normName(t))).map((t) => newTopic(t))];
+        upd.topics = withTopicNotes([...(e.topics || []), ...topics.filter((t) => !have.has(normName(t))).map((t) => newTopic(t))], topicNotes);
         Object.assign(e, await db.put('exams', upd));
+        await writePlan(e, plan);
+        await addTests(e, tests);
         changed.push(upd.title);
       }
     }

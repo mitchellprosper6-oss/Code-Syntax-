@@ -215,11 +215,15 @@ whose id isn't in `meta.projectPacks` yet, after the skill packs:
 - `merge: true` updates a project instead of skipping it: matched by title (or `match.titles`), or by `match.module` and
   `match.type` on a project that isn't submitted or done. Missing tasks are added by name, `appendDescription` goes below
   the description, and a not-started project becomes in progress. With no match, it is added.
+- `retime` (on a pack) runs before its projects are added: every open project in `category`, outside `exceptModules`,
+  due from `dueFrom` (default today) up to `deadline`, gets that deadline, and its unticked dated tasks are spread evenly over the
+  `windows` (`[from, to]` date ranges, days from today on), keeping their order. Ticked tasks don't move.
 
 | Pack | Adds |
 |---|---|
 | `2026-12-studio-projects` | Uni projects due 15 Dec 2026 (Studio Practice): **Bus stop**, **Column** and **Flat-pack spray-paint booth**, each with dated tasks; and **Engineering design idea: finish my concepts** (Engineering Design, due 3 Dec 2026). Added until 31 Dec 2026. |
 | `2026-12-engineering-design-plan` | Merges an Engineering Design plan: *do the maths* and *make my CAD model* into **Engineering design idea: finish my concepts** (3 Dec), and the team steps and design-spec items into **Engineering Design Assessment (project report)** (15 Dec). Added until 31 Dec 2026. |
+| `2026-12-january-plan` | Moves every open uni project due before 22 Jan 2027 to **Fri 22 Jan**, except Engineering Design (report due 15 Dec), and spreads its unticked tasks over 16–20 Dec and 14–21 Jan, around the exams. Adds **Redesigning packaging to enhance grip** (Studio Practice, 22 Jan) and **January exams revision (EMS412U + EMS430U)**: weekly focus from 21 Dec, every vault Python exercise and Further Practice set, the vault tests and materials mocks, and the practice sets and mock exams on the site. Added until 13 Jan 2027. |
 
 ## Exam packs
 Exam details added after the first seed live in [`js/exam-packs.js`](../js/exam-packs.js). `applyExamPacks` runs
@@ -234,6 +238,15 @@ is filled in, never replaced:
 
 With no match the exam is added. `addUntil` skips the pack on a tracker first opened after that date.
 
+Per exam, a pack can also give:
+- `topicNotes` (`{topic name: Markdown}`): fills a topic's notes only while they are empty. Links may use `obsidian://`
+  (the Markdown renderer allows `https://` and `obsidian://` links), to open the uni vault.
+- `plan` (`{settings, items: [date, topic name | null, kind, minutes][]}`): writes the exam's revision plan. Finished and
+  past sessions of an existing plan stay; its future unfinished sessions are replaced by the pack's sessions from today on.
+- `tests` (`[{title, timeLimitMin, description?}]`): adds empty practice tests linked to the exam, unless a test with the same
+  title exists. Their questions are added later.
+
 | Pack | Does |
 |---|---|
 | `2026-12-ems412u-final` | Turns the seed's *In-person QM+ maths quiz* into **EMS412U final exam (Assessment 2, 60%)** on 12 Jan 2027: format and rules, what each lecturer said to revise, what the formula sheet covers, and 18 topics (calculus, linear algebra, statics, Python, typing maths in QMPlus). |
+| `2026-12-january-exams` | Adds **EMS430U Materials final exam (60%)** on Wed 13 Jan 2027 (format, syllabus, 12 topics). For both January exams: topic notes linking to the uni vault, a joint day-by-day revision plan from 21 Dec (rest days 25 Dec and 1 Jan, mock exams 8–11 Jan), and empty practice tests and mock exams to fill in later. |
