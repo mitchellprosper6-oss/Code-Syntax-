@@ -50,6 +50,10 @@ export async function examFields(current = {}) {
     { name: 'category', label: 'Category', type: 'select', options: opts(CATEGORIES) },
     { name: 'type', label: 'Type', type: 'select', options: opts(withCurrent(lists.examTypes, current.type)) },
     { name: 'date', label: 'Date', type: 'when' },
+    { name: 'time', label: 'Start time', type: 'time', help: 'From your exam timetable' },
+    { name: 'durationMin', label: 'Length (minutes)', type: 'number', min: 0, max: 600 },
+    { name: 'room', label: 'Room' },
+    { name: 'seat', label: 'Seat number' },
     { name: 'formatNotes', label: 'Format notes', type: 'textarea', help: 'Length, sections, calculator allowed, etc.' },
     { name: 'syllabus', label: 'Syllabus / criteria', type: 'textarea', rows: 5 },
   ];

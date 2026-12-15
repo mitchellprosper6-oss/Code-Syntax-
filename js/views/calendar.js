@@ -1,5 +1,5 @@
 import { loadAll } from '../model.js';
-import { esc, today, fmtDate, parseDate, isoDate, hasDate, isClosed, countdown, daysUntil } from '../util.js';
+import { esc, today, fmtDate, parseDate, isoDate, hasDate, isClosed, countdown, daysUntil, examWhere } from '../util.js';
 import { bind, pageHead, download, toast } from '../ui.js';
 import { rerender, query } from '../router.js';
 import { icon } from '../icons.js';
@@ -15,7 +15,7 @@ function eventsFrom(data) {
     if (hasDate(p.deadline)) ev.push({ date: p.deadline.date, type: 'project', title: `${p.title} due`, href: `#/projects/${p.id}`, done: isClosed(p) });
     for (const t of p.tasks) if (t.due) ev.push({ date: t.due, type: 'task', title: t.name, sub: p.title, href: `#/projects/${p.id}`, done: t.done });
   }
-  for (const e of data.exams) if (hasDate(e.date)) ev.push({ date: e.date.date, type: 'exam', title: e.title, href: `#/exams/${e.id}` });
+  for (const e of data.exams) if (hasDate(e.date)) ev.push({ date: e.date.date, type: 'exam', title: e.title, href: `#/exams/${e.id}`, sub: examWhere(e) || undefined, time: e.time || '', durationMin: e.durationMin || null, room: e.room || '' });
   for (const plan of data.plans) {
     const exam = data.exams.find((e) => e.id === plan.id);
     if (!exam) continue;
@@ -109,7 +109,7 @@ function evRow(e, showDate = false) {
     <span class="small muted">${e.sub ? esc(e.sub) + ' · ' : ''}${showDate ? `${fmtDate(e.date)} · ${countdown(d)}` : e.minutes ? `${e.minutes} min` : e.type}</span></a></li>`;
 }
 
-/** All-day events in iCalendar format. */
+/** Events in iCalendar format: all-day, except exams with a start time (local time, default 2 hours). */
 function buildIcs(events) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const escIcs = (s) => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
@@ -124,8 +124,15 @@ function buildIcs(events) {
       'BEGIN:VEVENT',
       `UID:${e.date}-${e.type}-${i}@tracker`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`,
-      `DTEND;VALUE=DATE:${next(e.date)}`,
+      ...(e.time
+        ? (() => {
+            const [h, m] = e.time.split(':').map(Number);
+            const start = new Date(parseDate(e.date).setHours(h, m, 0, 0));
+            const end = new Date(start.getTime() + (e.durationMin || 120) * 60000);
+            const fmt = (d) => `${isoDate(d).replace(/-/g, '')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+            return [`DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, e.room ? `LOCATION:${escIcs(e.room)}` : ''];
+          })()
+        : [`DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${next(e.date)}`]),
       `SUMMARY:${escIcs((e.type === 'exam' ? '📝 ' : e.type === 'project' ? '📌 ' : '') + e.title)}`,
       e.sub ? `DESCRIPTION:${escIcs(e.sub)}` : '',
       'END:VEVENT'

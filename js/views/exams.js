@@ -1,6 +1,6 @@
 import * as db from '../db.js';
 import { loadAll, readiness, topicCounts } from '../model.js';
-import { esc, countdown, urgency, daysUntil, hasDate, whenText } from '../util.js';
+import { esc, countdown, urgency, daysUntil, hasDate, whenText, examWhere } from '../util.js';
 import { bind, catTag, readinessMeter, categoryFilter, emptyState, pageHead } from '../ui.js';
 import { rerender, go } from '../router.js';
 import { editExam } from '../forms.js';
@@ -23,6 +23,7 @@ export async function render(el) {
         <h3>${esc(e.title)}</h3>
         <p class="small muted">${esc(e.module || '')}</p>
         <div class="spread small"><span>${esc(whenText(e.date))}</span>${d != null ? (d >= 0 ? `<span class="urg urg-${urgency(d)}">${countdown(d)}</span>` : `<span class="tag">Past</span>`) : ''}</div>
+        ${examWhere(e) ? `<p class="small muted" style="margin:.25rem 0 0">${esc(examWhere(e))}</p>` : ''}
         <div class="spread small muted" style="margin:.5rem 0 .3rem"><span>${e.topics.length} topics · ${nTests} practice test${nTests === 1 ? '' : 's'}</span><span>${r == null ? '' : Math.round(r) + '% ready'}</span></div>
         ${readinessMeter(topicCounts(e.topics), { showLegend: false })}
       </a>`;

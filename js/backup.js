@@ -138,6 +138,28 @@ function retimeProject(p, rt) {
 }
 
 /**
+ * A pack entry with `update: true` changes only what it names on a project that exists: `deadline`;
+ * `taskEdits` ([{name, newName, due, done}], matched by the old or new name); and `replaceText`
+ * ({description: [[old, new]]}). Ticked tasks keep their date.
+ */
+function updateProject(p, def) {
+  const upd = { ...p, tasks: (p.tasks || []).map((x) => ({ ...x })) };
+  if (def.deadline) upd.deadline = def.deadline;
+  for (const ed of def.taskEdits || []) {
+    const names = [ed.name, ed.newName].filter(Boolean).map(normName);
+    const x = upd.tasks.find((t) => names.includes(normName(t.name)));
+    if (!x) continue;
+    if (ed.newName) x.name = ed.newName;
+    if (ed.due && !x.done) x.due = ed.due;
+    if (ed.done && !x.done) Object.assign(x, { done: true, doneAt: today() });
+  }
+  for (const [k, pairs] of Object.entries(def.replaceText || {})) {
+    for (const [from, to] of pairs) if (typeof upd[k] === 'string' && !upd[k].includes(to)) upd[k] = upd[k].replace(from, to);
+  }
+  return upd;
+}
+
+/**
  * Add project packs that haven't run in this browser yet. A project is added only if no project
  * has the same title, so existing projects and their progress are left exactly as they are.
  * An entry with `merge: true` instead adds its missing tasks (by name) to the matching project,
@@ -161,10 +183,21 @@ export async function applyProjectPacks() {
           if (rec) Object.assign(p, await db.put('projects', rec));
         }
       }
+      for (const mv of pack.moveTasks || []) {
+        for (const p of projects) {
+          if ((mv.category && p.category !== mv.category) || isClosed(p)) continue;
+          const tasks = (p.tasks || []).map((x) => (!x.done && x.due === mv.from ? { ...x, due: mv.to } : x));
+          if (tasks.some((x, i) => x !== p.tasks[i])) Object.assign(p, await db.put('projects', { ...p, tasks }));
+        }
+      }
       for (const def of pack.projects || []) {
-        const { merge, match = {}, appendDescription, ...fields } = def;
+        const { merge, update, match = {}, appendDescription, ...fields } = def;
         const titles = [fields.title, ...(match.titles || [])].map(normName);
         let p = projects.find((x) => titles.includes(normName(x.title)));
+        if (update) {
+          if (p) Object.assign(p, await db.put('projects', updateProject(p, def)));
+          continue;
+        }
         if (!p && merge && match.module) {
           p = projects.find((x) => normName(x.module) === normName(match.module) && (!match.type || x.type === match.type) && !isClosed(x));
         }
@@ -256,7 +289,8 @@ export async function applyExamPacks() {
           const near = (x) => hasDate(x.date) && hasDate(fields.date) && Math.abs(Date.parse(x.date.date) - Date.parse(fields.date.date)) <= 14 * 864e5;
           e = cands.find((x) => !hasDate(x.date)) || cands.find(near);
         }
-        const { topicNotes, plan, tests, ...base } = fields;
+        const { topicNotes, plan, tests, setDate, replaceText, updateOnly, ...base } = fields;
+        if (!e && updateOnly) continue;
         if (!e) {
           const rec = await db.put('exams', newExam({ ...base, topics: withTopicNotes(topics.map((t) => newTopic(t)), topicNotes) }));
           exams.push(rec);
@@ -267,9 +301,19 @@ export async function applyExamPacks() {
         }
         const upd = { ...e };
         if (byTitle) upd.title = base.title;
-        if (!hasDate(e.date) && base.date) upd.date = base.date;
+        if (base.date && (setDate || !hasDate(e.date))) upd.date = base.date;
+        for (const k of ['time', 'durationMin', 'room', 'seat']) if (base[k] != null && base[k] !== '') upd[k] = base[k];
+        // Swap outdated text for new text; if you've edited the old text away, the new text goes first.
+        for (const [k, pairs] of Object.entries(replaceText || {})) {
+          let cur = upd[k] || '';
+          for (const [from, to] of pairs) {
+            if (cur.includes(to)) continue;
+            cur = cur.includes(from) ? cur.replace(from, to) : cur ? `${to}\n${cur}` : to;
+          }
+          upd[k] = cur;
+        }
         for (const k of ['formatNotes', 'syllabus']) {
-          const cur = (e[k] || '').trim();
+          const cur = (upd[k] || '').trim();
           const add = (base[k] || '').trim();
           if (!add || cur.includes(add)) continue;
           upd[k] = !cur || (match.placeholders || []).includes(cur) ? add : `${cur}\n\n${add}`;

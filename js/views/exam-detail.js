@@ -1,6 +1,6 @@
 import * as db from '../db.js';
 import { readiness, topicCounts, newTopic, setTopicRating } from '../model.js';
-import { esc, countdown, urgency, daysUntil, hasDate, whenText, fmtDate, RATINGS, ratingInfo } from '../util.js';
+import { esc, countdown, urgency, daysUntil, hasDate, whenText, fmtDate, RATINGS, ratingInfo, examWhere } from '../util.js';
 import { bind, catTag, readinessMeter, emptyState, formModal, confirmDialog, toast } from '../ui.js';
 import { rerender, go } from '../router.js';
 import { editExam, suggestTopics } from '../forms.js';
@@ -47,6 +47,7 @@ export async function render(el, { id }) {
         <h1 style="margin-top:.35rem">${esc(e.title)}</h1>
         <p class="muted">${esc(e.module || '')}${e.module ? ' · ' : ''}${esc(whenText(e.date))}
           ${d != null && d >= 0 ? `<span class="urg urg-${urgency(d)}">${countdown(d)}</span>` : ''}</p>
+        ${examWhere(e) ? `<p class="exam-where"><span style="flex:none;margin-top:.15rem">${icon('pin', 16)}</span><span>${esc(examWhere(e))}</span></p>` : ''}
       </div>
       <div class="page-actions"><button class="btn" data-act="edit">Edit</button><button class="btn btn-danger" data-act="delete">Delete</button></div>
     </header>

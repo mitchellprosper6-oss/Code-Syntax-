@@ -14,6 +14,9 @@
 // `retime` (on a pack) moves deadlines before the pack's projects are added: every open project in
 // `category`, outside `exceptModules`, due from `dueFrom` (default today) up to `deadline`, gets that deadline, and its
 // unticked dated tasks are spread over the `windows` ([from, to] date ranges), in their old order.
+//
+// `moveTasks` (on a pack, [{from, to, category}]) moves unticked tasks due on `from` to `to`.
+// `update: true` on an entry changes an existing project only (see updateProject in js/backup.js).
 
 export const PROJECT_PACKS = [
   {
@@ -218,6 +221,30 @@ export const PROJECT_PACKS = [
           { name: 'Exam week (11–13 Jan): mocks, the formula sheet, weakest topics, typing maths in QMPlus, EMS430U lookup sheets', due: '2027-01-11' },
           { name: 'EMS430U mock exam B (2 h, timed)', due: '2027-01-11' },
           { name: 'EMS412U mock exam C (2 h, timed, if there\'s time)', due: '2027-01-11' },
+        ],
+      },
+    ],
+  },
+
+  {
+    // The exam timetable (15 Dec): EMS412U Tue 12 Jan 14:30, EMS430U Thu 14 Jan 14:30 (not Wed 13 Jan).
+    id: '2026-12-exam-timetable',
+    addUntil: '2027-01-14',
+    // Nothing else on Materials exam day: unticked uni tasks due Thu 14 Jan move to Fri 15 Jan.
+    moveTasks: [{ from: '2027-01-14', to: '2027-01-15', category: 'uni' }],
+    projects: [
+      {
+        update: true,
+        title: 'January exams revision (EMS412U + EMS430U)',
+        deadline: { date: '2027-01-14', tbc: false, approxMonth: null },
+        replaceText: { description: [['EMS430U (Wed 13 Jan)', 'EMS430U (Thu 14 Jan)']] },
+        taskEdits: [
+          { name: 'Check your exam rooms, seats and times on your personal exam timetable', done: true },
+          {
+            name: 'Exam week (11–13 Jan): mocks, the formula sheet, weakest topics, typing maths in QMPlus, EMS430U lookup sheets',
+            newName: 'Exam week (11–14 Jan): mocks, the formula sheet, weakest topics, typing maths in QMPlus, EMS430U lookup sheets',
+          },
+          { name: 'EMS430U mock exam B (2 h, timed)', due: '2027-01-13' },
         ],
       },
     ],

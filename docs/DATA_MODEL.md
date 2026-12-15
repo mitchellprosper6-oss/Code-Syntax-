@@ -48,6 +48,9 @@ never read.
 | `category` | Category | |
 | `type` | string | From `meta.lists.examTypes`. |
 | `date` | When | |
+| `time` | string | Start time, `HH:MM` (optional). |
+| `durationMin` | number \| null | Length in minutes (optional). With `time`, the calendar file makes a timed event (2 hours if not set). |
+| `room`, `seat` | string | Where you sit the exam (optional). Shown with the time on the exam page, the exams list, Today, Upcoming and the calendar. |
 | `topics` | `{id, name, rating, history: {date, at, rating}[], notes?}[]` | `rating` is `"confident" \| "practice" \| "unknown"`. Every change adds a history entry. `notes` is Markdown study notes (topic page). |
 
 **Readiness** = topics rated Confident ÷ all topics.
@@ -218,11 +221,16 @@ whose id isn't in `meta.projectPacks` yet, after the skill packs:
 - `retime` (on a pack) runs before its projects are added: every open project in `category`, outside `exceptModules`,
   due from `dueFrom` (default today) up to `deadline`, gets that deadline, and its unticked dated tasks are spread evenly over the
   `windows` (`[from, to]` date ranges, days from today on), keeping their order. Ticked tasks don't move.
+- `moveTasks` (on a pack, `[{from, to, category}]`) moves unticked tasks due on `from` to `to`, in open projects of that category.
+- `update: true` changes an existing project only, and never adds one: `deadline`; `taskEdits` (`[{name, newName, due, done}]`,
+  matched by the old or new name, so it is safe to run twice; a ticked task keeps its date); `replaceText`
+  (`{description: [[old, new]]}`).
 
 | Pack | Adds |
 |---|---|
 | `2026-12-studio-projects` | Uni projects due 15 Dec 2026 (Studio Practice): **Bus stop**, **Column** and **Flat-pack spray-paint booth**, each with dated tasks; and **Engineering design idea: finish my concepts** (Engineering Design, due 3 Dec 2026). Added until 31 Dec 2026. |
 | `2026-12-engineering-design-plan` | Merges an Engineering Design plan: *do the maths* and *make my CAD model* into **Engineering design idea: finish my concepts** (3 Dec), and the team steps and design-spec items into **Engineering Design Assessment (project report)** (15 Dec). Added until 31 Dec 2026. |
+| `2026-12-exam-timetable` | From the exam timetable: **January exams revision** is due Thu 14 Jan, its *check your exam rooms* task is ticked, *EMS430U mock exam B* moves to Wed 13 Jan, and the exam-week task covers 11–14 Jan. Unticked uni tasks due Thu 14 Jan (Materials exam day) move to Fri 15 Jan. Added until 14 Jan 2027. |
 | `2026-12-january-plan` | Moves every open uni project due before 22 Jan 2027 to **Fri 22 Jan**, except Engineering Design (report due 15 Dec), and spreads its unticked tasks over 16–20 Dec and 14–21 Jan, around the exams. Adds **Redesigning packaging to enhance grip** (Studio Practice, 22 Jan) and **January exams revision (EMS412U + EMS430U)**: weekly focus from 21 Dec, every vault Python exercise and Further Practice set, the vault tests and materials mocks, and the practice sets and mock exams on the site. Added until 13 Jan 2027. |
 
 ## Exam packs
@@ -245,8 +253,14 @@ Per exam, a pack can also give:
   past sessions of an existing plan stay; its future unfinished sessions are replaced by the pack's sessions from today on.
 - `tests` (`[{title, timeLimitMin, description?}]`): adds empty practice tests linked to the exam, unless a test with the same
   title exists. Their questions are added later.
+- `setDate: true`: replaces the date even when it is already firm (for a date that turned out wrong).
+- `time`, `durationMin`, `room`, `seat`: set when given.
+- `replaceText` (`{formatNotes: [[old, new]]}`): swaps outdated text for the new text; if the old text isn't there (you edited
+  it), the new text goes first. Skipped when the new text is already there.
+- `updateOnly: true`: never adds the exam when nothing matches.
 
 | Pack | Does |
 |---|---|
 | `2026-12-ems412u-final` | Turns the seed's *In-person QM+ maths quiz* into **EMS412U final exam (Assessment 2, 60%)** on 12 Jan 2027: format and rules, what each lecturer said to revise, what the formula sheet covers, and 18 topics (calculus, linear algebra, statics, Python, typing maths in QMPlus). |
-| `2026-12-january-exams` | Adds **EMS430U Materials final exam (60%)** on Wed 13 Jan 2027 (format, syllabus, 12 topics). For both January exams: topic notes linking to the uni vault, a joint day-by-day revision plan from 21 Dec (rest days 25 Dec and 1 Jan, mock exams 8–11 Jan), and empty practice tests and mock exams to fill in later. |
+| `2026-12-january-exams` | Adds **EMS430U Materials final exam (60%)** on Wed 13 Jan 2027 (corrected to Thu 14 Jan by `2026-12-exam-timetable`) (format, syllabus, 12 topics). For both January exams: topic notes linking to the uni vault, a joint day-by-day revision plan from 21 Dec (rest days 25 Dec and 1 Jan, mock exams 8–11 Jan), and empty practice tests and mock exams to fill in later. |
+| `2026-12-exam-timetable` | From the official exam timetable (15 Dec): **EMS412U** Tue 12 Jan 2027, 14:30–16:30, seat 15; **EMS430U** moves to **Thu 14 Jan 2027**, 14:30–16:30, seat 22. Both in the ITL Building Ground Floor Lab (Informatics Teaching Labs, Mile End). Updates the format notes, and re-spreads the EMS430U revision plan: Mon 11 Jan is left for EMS412U, one session the evening after it, and mock B plus a review on Wed 13 Jan. Never adds an exam. |

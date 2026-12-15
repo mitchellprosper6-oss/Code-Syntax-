@@ -74,6 +74,24 @@ export function whenText(w) {
 
 export const hasDate = (w) => !!(w && w.date && !w.tbc);
 
+/** An exam's start time, length, room and seat as short text parts (empty parts left out). */
+export function examWhereParts(e) {
+  const parts = [];
+  if (e?.time) {
+    let s = e.time;
+    if (e.durationMin > 0) {
+      const [h, m] = e.time.split(':').map(Number);
+      const end = h * 60 + m + Number(e.durationMin);
+      s += `–${pad(Math.floor(end / 60) % 24)}:${pad(end % 60)}`;
+    }
+    parts.push(s);
+  }
+  if (e?.room) parts.push(e.room);
+  if (e?.seat) parts.push(`Seat ${e.seat}`);
+  return parts;
+}
+export const examWhere = (e) => examWhereParts(e).join(' · ');
+
 export function fmtDuration(sec) {
   sec = Math.max(0, Math.round(sec || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;

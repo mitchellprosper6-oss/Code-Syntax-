@@ -14,6 +14,11 @@
 // `plan` ({settings, items: [date, topic name | null, kind, minutes]}) writes the exam's revision plan,
 // keeping finished and past sessions of an existing plan and replacing its future unfinished ones;
 // `tests` ([{title, timeLimitMin, description}]) adds empty practice tests linked to the exam, by title.
+//
+// Updates for an exam that already has a firm date: `setDate: true` replaces the date anyway;
+// `time`, `durationMin`, `room` and `seat` are set when given; `replaceText` ({formatNotes: [[old, new]]})
+// swaps old text for new, or puts the new text first when the old text isn't there (edited by you);
+// `updateOnly: true` never adds the exam when nothing matches.
 
 // Links into the uni vault (Obsidian, vault "Design Engineering"). Paths are under "Uni Content/".
 const VAULT = 'obsidian://open?vault=Design%20Engineering&file=';
@@ -279,6 +284,82 @@ export const EXAM_PACKS = [
           { title: 'EMS430U mock exam A', timeLimitMin: 120 },
           { title: 'EMS430U mock exam B', timeLimitMin: 120 },
         ],
+      },
+    ],
+  },
+
+  {
+    // From the official exam timetable (15 Dec): both exams at 14:30 in the ITL ground-floor lab.
+    // EMS430U is Thu 14 Jan, not Wed 13 Jan as the Module Schedule page said, so its plan moves too.
+    id: '2026-12-exam-timetable',
+    addUntil: '2027-01-14',
+    exams: [
+      {
+        updateOnly: true,
+        match: { titles: ['EMS412U final exam (Assessment 2, 60%)', 'In-person QM+ maths quiz'], module: 'Computational and Mathematical Modelling', type: 'In-person quiz' },
+        title: 'EMS412U final exam (Assessment 2, 60%)',
+        date: { date: '2027-01-12', tbc: false, approxMonth: null },
+        setDate: true,
+        time: '14:30',
+        durationMin: 120,
+        room: 'ITL Building Ground Floor Lab, Informatics Teaching Labs, Mile End Campus',
+        seat: '15',
+        replaceText: {
+          formatNotes: [[
+            '2 hours. Morning or afternoon cohort: check your personal exam timetable for your room, slot and assigned seat.',
+            'Tue 12 Jan 2027, 14:30–16:30 (2 hours), from your exam timetable. Room: ITL Building Ground Floor Lab, Informatics Teaching Labs, Mile End Campus. Seat 15.',
+          ]],
+        },
+      },
+      {
+        updateOnly: true,
+        match: { titles: ['EMS430U Materials final exam (60%)', 'EMS430U final exam', 'Materials Engineering exam'], module: 'Materials Engineering', type: 'Exam' },
+        title: 'EMS430U Materials final exam (60%)',
+        date: { date: '2027-01-14', tbc: false, approxMonth: null },
+        setDate: true,
+        time: '14:30',
+        durationMin: 120,
+        room: 'ITL Building Ground Floor Lab, Informatics Teaching Labs, Mile End Campus',
+        seat: '22',
+        replaceText: {
+          formatNotes: [[
+            'Wed 13 Jan 2027, from the Module Schedule page: check the time and room on your exam timetable.',
+            'Thu 14 Jan 2027, 14:30–16:30, from your exam timetable (the Module Schedule page said Wed 13 Jan). Room: ITL Building Ground Floor Lab, Informatics Teaching Labs, Mile End Campus. Seat 22.',
+          ]],
+        },
+        // Same plan as before up to 10 Jan. Mon 11 Jan is left for EMS412U, the evening after it is light,
+        // and Wed 13 Jan (now free) gets mock B and the last review.
+        plan: {
+          settings: { end: '2027-01-14', perDay: 1, minutes: 60, skipWeekdays: [] },
+          items: plan(T430, [
+          ["2026-12-21", "m1", "learn"],
+          ["2026-12-22", "m2", "learn"],
+          ["2026-12-23", "m3", "learn"],
+          ["2026-12-24", "m4", "learn"],
+          ["2026-12-26", "m5", "learn"],
+          ["2026-12-26", "m1", "review"],
+          ["2026-12-27", "m2", "review"],
+          ["2026-12-28", "m6", "learn"],
+          ["2026-12-29", "m7", "learn"],
+          ["2026-12-30", "m8", "learn"],
+          ["2026-12-31", "m5", "review"],
+          ["2027-01-02", "m6", "review"],
+          ["2027-01-02", "m3", "review"],
+          ["2027-01-03", "m7", "review"],
+          ["2027-01-03", "m4", "review"],
+          ["2027-01-04", "m9", "learn"],
+          ["2027-01-05", "m10", "learn"],
+          ["2027-01-06", "m11", "learn"],
+          ["2027-01-07", "m12", "learn"],
+          ["2027-01-08", "m8", "review"],
+          ["2027-01-09", null, "mock", 120],
+          ["2027-01-10", "m9", "review"],
+          ["2027-01-10", "m11", "review"],
+          ["2027-01-12", "m12", "review"],
+          ["2027-01-13", null, "mock", 120],
+          ["2027-01-13", "m10", "review"],
+          ]),
+        },
       },
     ],
   },

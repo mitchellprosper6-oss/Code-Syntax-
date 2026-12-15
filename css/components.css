@@ -3,6 +3,7 @@
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .page-head h1 { margin: 0; }
 .page-head p { margin: .25rem 0 0; }
+.page-head .exam-where { display: flex; align-items: flex-start; gap: .35rem; font-weight: 600; color: var(--text-2, inherit); }
 .page-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 .crumbs { font-size: .88rem; margin-bottom: .5rem; }
 .crumbs a { color: var(--text-2); text-decoration: none; display: inline-flex; align-items: center; gap: .25rem; }
@@ -177,7 +178,7 @@
 .field-check label { font-weight: 550; }
 .field-check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .help { display: block; color: var(--text-2); margin-top: .3rem; flex-basis: 100%; }
-input[type=text], input[type=number], input[type=date], input[type=month], input[type=url], input[type=password], input[type=search], input:not([type]), select, textarea {
+input[type=text], input[type=number], input[type=date], input[type=month], input[type=time], input[type=url], input[type=password], input[type=search], input:not([type]), select, textarea {
   width: 100%; font: inherit; font-size: 16px; color: var(--text);
   background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: .55rem .75rem; min-height: 44px;
   transition: border-color .15s, box-shadow .15s;

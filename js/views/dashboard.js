@@ -117,7 +117,7 @@ export async function render(el) {
                 <div class="grow"><a class="title list-link" href="#/skills/${s.id}">${esc(s.name)}</a><br><span class="small muted">${fmtMinutes(m)} / ${fmtMinutes(s.dailyTargetMin)} today${st ? ` · <span class="streak">${icon('flame', 13)} ${st}</span>` : ''}</span></div>
                 ${pct < 100 ? `<button class="btn btn-small" data-act="quick-log" data-id="${s.id}">+ ${fmtMinutes(s.quickLog.minutes)}</button>` : ''}</li>`;
             }).join('')}
-            ${soon.map((i) => `<li><span class="list-icon red">${icon(i.kind === 'Project' ? 'folder' : 'cap', 18)}</span><div class="grow"><a class="title list-link" href="${i.href}">${esc(i.title)}</a><br><span class="small muted">${esc(i.kind)} ${countdown(i.days)}</span></div></li>`).join('')}
+            ${soon.map((i) => `<li><span class="list-icon red">${icon(i.kind === 'Project' ? 'folder' : 'cap', 18)}</span><div class="grow"><a class="title list-link" href="${i.href}">${esc(i.title)}</a><br><span class="small muted">${esc(i.kind)} ${countdown(i.days)}${i.where ? ' · ' + esc(i.where) : ''}</span></div></li>`).join('')}
           </ul>
           ${!dueCards.length && !agenda.length && !habits.length && !soon.length ? emptyState('Nothing scheduled for today.', `<a class="btn" href="#/study">${icon('route', 16)} Make a revision plan</a>`) : ''}
         </section>
@@ -247,7 +247,7 @@ export async function render(el) {
 function upRow(i) {
   const u = urgency(i.days);
   return `<li><a class="list-link grow" href="${i.href}"><span class="title">${esc(i.title)}</span><br>
-    <span class="small muted">${esc(i.kind)}${i.sub ? ' · ' + esc(i.sub) : ''} · ${fmtDate(i.date)}</span></a>
+    <span class="small muted">${esc(i.kind)}${i.sub ? ' · ' + esc(i.sub) : ''} · ${fmtDate(i.date)}${i.where ? ' · ' + esc(i.where) : ''}</span></a>
     ${catTag(i.category)}<span class="urg urg-${u}" title="${u === 'red' ? 'Under 7 days' : u === 'amber' ? 'Under 21 days' : '21 days or more'}">${esc(countdown(i.days))}</span></li>`;
 }
 

@@ -1,7 +1,7 @@
 // Domain logic shared by views: record factories, calculations, lookups.
 
 import * as db from './db.js';
-import { uid, today, daysUntil, hasDate, isClosed, LEVELS, clamp } from './util.js';
+import { uid, today, daysUntil, hasDate, isClosed, LEVELS, clamp, examWhere } from './util.js';
 
 // ---------- factories ----------
 export const newProject = (v = {}) => ({
@@ -15,6 +15,7 @@ export const newProject = (v = {}) => ({
 export const newExam = (v = {}) => ({
   title: '', module: '', category: 'uni', type: 'Exam',
   date: { date: null, tbc: true, approxMonth: null },
+  time: '', durationMin: null, room: '', seat: '',
   formatNotes: '', syllabus: '', topics: [],
   ...v,
 });
@@ -134,7 +135,7 @@ export function upcoming(projects, exams) {
     }
   }
   for (const e of exams) {
-    const item = { kind: e.type || 'Exam', title: e.title, href: `#/exams/${e.id}`, category: e.category, when: e.date, sub: e.module };
+    const item = { kind: e.type || 'Exam', title: e.title, href: `#/exams/${e.id}`, category: e.category, when: e.date, sub: e.module, where: examWhere(e) };
     if (hasDate(e.date)) {
       const d = daysUntil(e.date.date);
       if (d >= 0) dated.push({ ...item, days: d, date: e.date.date });
