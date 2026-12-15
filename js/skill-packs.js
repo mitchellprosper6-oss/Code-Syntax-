@@ -237,6 +237,21 @@ export const SKILL_PACKS = [
         'Set up: stylus pressure, brushes, layers and blend modes', 'Perspective guides, ellipse and ruler tools', 'Clean line work with varied line weight', 'Marker-style tone, shadow and reflections', 'Material rendering: plastic, metal, glass and rubber', 'Digital ideation sheet', 'Product presentation board'] },
     ],
   },
+  {
+    id: '2026-12-rhino-concepts',
+    // Rhino: free-form NURBS modelling (Rhinoceros 3D, with Grasshopper) in Design → CAD design, next to Alias.
+    // Concepts: the vector sketching app (iPad, Windows, Android) in Design → Drawing, next to Sketchbook.
+    sections: [
+      { key: 'design', name: 'Design', subgroups: ['CAD design', 'Drawing', 'Design process'] },
+    ],
+    skills: [
+      { name: 'Rhino (free-form modelling)', aliases: ['Rhino', 'Rhinoceros', 'Rhinoceros 3D', 'Rhino 3D'], section: 'design', subgroup: 'CAD design', phase: 'unset', landmarks: [
+        'Interface, viewports, units and object snaps', 'NURBS curves and surfaces: degree, control points, loft, sweep and network surfaces', 'Closed polysurfaces: Booleans, fillets and watertight solids', 'Surface quality checks (zebra, curvature) and G1/G2 blends', 'Free-form product modelled from your own sketches', 'Grasshopper basics: a parametric form or pattern', 'Export for making and engineering: STEP to CAD, STL to print, Make2D/DXF to laser cut'] },
+      { name: 'Concepts (vector sketching)', aliases: ['Concepts', 'Concepts app'], section: 'design', subgroup: 'Drawing', phase: 'unset',
+        quickLogMinutes: 60, quickLogNote: 'Concepts sketching session', landmarks: [
+        'Set up: canvas, pens, pressure and layers', 'Vector strokes: select, move, slice and resize lines without redrawing', 'Perspective and isometric grids, and shape guides', 'Precision mode: units, measurements and scaled drawings', 'Ideation sheet on the infinite canvas', 'Annotated concept with callouts, or an exploded view', 'Export to SVG or DXF for laser cutting or CAD, and PDF for boards'] },
+    ],
+  },
 ];
 
 /** Lower-case, drop "(…)" notes and anything that isn't a letter, digit, + or #; modeling → modelling. */
