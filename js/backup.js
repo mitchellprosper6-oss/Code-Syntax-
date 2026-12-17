@@ -2,7 +2,7 @@
 
 import * as db from './db.js';
 import { uid, today, hasDate, isClosed } from './util.js';
-import { newProject, newExam, newSkill, newLandmark, newTask, newTopic } from './model.js';
+import { newProject, newExam, newSkill, newLandmark, newTask, newTopic, defaultLevelDescriptions } from './model.js';
 import { SKILL_PACKS, normName } from './skill-packs.js';
 import { PROJECT_PACKS } from './project-packs.js';
 import { EXAM_PACKS } from './exam-packs.js';
@@ -49,7 +49,8 @@ function expandSkill(s, sectionId, order) {
 /**
  * Add skill packs that haven't run in this browser yet. Only adds what's missing (matched by name
  * or alias across all sections), so existing skills and their progress are left exactly as they are.
- * A pack's `moveSkills` changes only the section and sub-group of an existing skill.
+ * A pack's `moveSkills` changes only the section and sub-group of an existing skill, and its
+ * `finalLandmarks` sets the last landmark of an existing skill (see step 4).
  */
 export async function applySkillPacks() {
   const done = (await db.getMeta('skillPacks', [])) || [];
@@ -106,6 +107,26 @@ export async function applySkillPacks() {
         skills.push(rec);
         names.forEach((n) => have.add(n));
         added.push(rec.name);
+      }
+      // 4. A last landmark for existing skills (e.g. a certificate as the final step). A landmark with the same
+      //    text, or else the first one matching `replace`, becomes it and keeps its ticked state; otherwise it is
+      //    added. Either way it ends up last. `resource` is added once (matched by URL).
+      for (const fl of pack.finalLandmarks || []) {
+        const names = [fl.name, ...(fl.aliases || [])].map(normName);
+        const re = fl.replace ? new RegExp(fl.replace, 'i') : null;
+        for (const k of skills.filter((k) => names.includes(normName(k.name)))) {
+          const before = k.landmarks || [];
+          const lms = before.map((l) => ({ ...l }));
+          let i = lms.findIndex((l) => normName(l.text) === normName(fl.text));
+          if (i < 0 && re) i = lms.findIndex((l) => re.test(l.text));
+          lms.push(i >= 0 ? { ...lms.splice(i, 1)[0], text: fl.text } : newLandmark(fl.text));
+          const upd = { ...k, landmarks: lms };
+          // Level descriptions follow the landmarks unless they were edited by hand.
+          if (JSON.stringify(k.levelDescriptions || null) === JSON.stringify(defaultLevelDescriptions(before))) upd.levelDescriptions = defaultLevelDescriptions(lms);
+          const res = k.resources || [];
+          if (fl.resource && !res.some((r) => r.url === fl.resource.url)) upd.resources = [...res, { id: uid(), notes: '', ...fl.resource }];
+          Object.assign(k, await db.put('skills', upd));
+        }
       }
     }
   }

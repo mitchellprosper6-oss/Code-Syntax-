@@ -4,6 +4,7 @@
 // existing skills, levels, landmarks and practice logs are never touched.
 // `moveSkills` moves an existing skill to another section or sub-group. Only its section and
 // sub-group change; its level, landmarks, logs and everything else stay as they are.
+// `finalLandmarks` sets the last landmark of an existing skill (renaming a matching one, keeping its tick).
 //
 // Skills use the same compact format as seed.json, plus `aliases` for name matching.
 // Every piece of software is its own skill, even when two tools do similar jobs.
@@ -252,6 +253,61 @@ export const SKILL_PACKS = [
         'Set up: canvas, pens, pressure and layers', 'Vector strokes: select, move, slice and resize lines without redrawing', 'Perspective and isometric grids, and shape guides', 'Precision mode: units, measurements and scaled drawings', 'Ideation sheet on the infinite canvas', 'Annotated concept with callouts, or an exploded view', 'Export to SVG or DXF for laser cutting or CAD, and PDF for boards'] },
     ],
   },
+  {
+    id: '2026-12-certificates',
+    // A certificate as the final landmark of every CAD, Computational Modelling and Code skill, marked free or paid.
+    // Where no certificate exists (Blender, Jupyter) or it needs industry experience (NAFEMS), the proof that stands
+    // in for one. An existing certification landmark (SolidWorks, Inventor, MATLAB) is renamed and moved to the end,
+    // keeping its ticked state. Vault: Skills/00 Certificates.md.
+    sections: [],
+    skills: [],
+    finalLandmarks: [
+      // ---------- CAD design ----------
+      { name: 'SolidWorks', aliases: ['Solidworks', 'SOLIDWORKS'], replace: 'certif|CSWA', text: 'Certificate: CSWA, then CSWP (paid; your university may offer free student exams)',
+        resource: { kind: 'Link', title: 'SOLIDWORKS CSWA certification', url: 'https://www.solidworks.com/certifications/cswa-design-associate', notes: 'Certified SOLIDWORKS Associate: 180 min, 165/240 to pass. The CSWP follows. Students: see solidworks.com/educertification.' } },
+      { name: 'Autodesk Inventor', aliases: ['Inventor'], replace: 'certif', text: 'Certificate: Autodesk Certified Professional in Inventor for Mechanical Design (paid)',
+        resource: { kind: 'Link', title: 'Autodesk Certified Professional: Inventor for Mechanical Design', url: 'https://www.autodesk.com/certification/all-certifications/inventor-mechanical-design-professional', notes: 'Professional-level Autodesk exam (US$200 at the time of checking).' } },
+      { name: 'Fusion 360', aliases: ['Fusion', 'Autodesk Fusion', 'Autodesk Fusion 360'], text: 'Certificate: Autodesk Certified Associate in CAD for Mechanical Design (paid)',
+        resource: { kind: 'Link', title: 'Autodesk Certified Associate: CAD for Mechanical Design', url: 'https://www.autodesk.com/certification/all-certifications/cad-mechanical-design-associate', notes: 'Associate-level Autodesk exam (US$150 when checked). The Design and Manufacturing Professional follows.' } },
+      { name: 'Siemens NX', aliases: ['NX', 'NX CAD', 'Unigraphics', 'Unigraphics NX'], text: 'Certificate: NX Design Associate, then NX Design Professional (paid)',
+        resource: { kind: 'Link', title: 'Siemens NX for students (software and Xcelerator Academy training)', url: 'https://www.siemens.com/en-gb/products/designcenter/nx-cad-software/academic/student-software/', notes: 'Student software and free training. The NX Design Associate exam is paid; the fee was not published when checked.' } },
+      { name: 'Autodesk Alias', aliases: ['Alias', 'Alias AutoStudio', 'Alias Surface', 'Alias Concept'], text: 'Certificate: Alias Essentials course certificate (free)',
+        resource: { kind: 'Link', title: 'Autodesk Learn: Alias Essentials', url: 'https://www.autodesk.com/learn/ondemand/course/alias-essentials', notes: 'Free on-demand course with a completion certificate. Autodesk has no formal Alias exam.' } },
+      { name: 'Rhino (free-form modelling)', aliases: ['Rhino', 'Rhinoceros', 'Rhinoceros 3D', 'Rhino 3D'], text: 'Certificate: Rhino Level 1 Training certificate of achievement (free)',
+        resource: { kind: 'Link', title: 'Rhino Level 1 Training (McNeel)', url: 'https://www.rhino3d.com/learner/en-us/courses/rhino-level-1-training-for-rhino-9', notes: 'Free self-paced course with a certificate of achievement. The old Level 1 exam has been retired.' } },
+      { name: 'Blender (rendering)', aliases: ['Blender', 'Blender 3D'], text: 'Proof: a published product render set (Blender has no official user certificate)' },
+      // ---------- Computational Modelling ----------
+      { name: 'Computational modelling', aliases: ['Computational modeling'], text: 'Proof: a verified model with a convergence study; NAFEMS PSE certification later in your career (paid)',
+        resource: { kind: 'Link', title: 'NAFEMS Professional Simulation Engineer (PSE) levels', url: 'https://www.nafems.org/professional-development/certification/about/levels/', notes: 'Industry certification for simulation engineers; needs industry experience, so it comes later.' } },
+      { name: 'Python for engineering modelling', aliases: ['Engineering Python', 'Python for engineering modeling'], text: 'Certificate: PCEP from the Python Institute (paid), plus the modelling project on GitHub',
+        resource: { kind: 'Link', title: 'PCEP – Certified Entry-Level Python Programmer', url: 'https://pythoninstitute.org/pcep', notes: 'The same certificate as the Python skill; the GitHub modelling project is the engineering proof.' } },
+      { name: 'Jupyter Notebook', aliases: ['Jupyter', 'Jupyter Notebooks', 'JupyterLab'], text: 'Proof: three public, reproducible notebooks on GitHub (there is no Jupyter certificate)' },
+      { name: 'MATLAB', replace: 'certif', text: 'Certificate: MATLAB Onramp (free), then MathWorks Certified MATLAB Associate (paid)',
+        resource: { kind: 'Link', title: 'MathWorks certification', url: 'https://www.mathworks.com/certification', notes: 'Onramp certificates are free; the Certified MATLAB Associate exam is paid. QMUL licence includes MathWorks online training.' } },
+      { name: 'Simulink', text: 'Certificate: Simulink Onramp (free), then MathWorks Certified Simulink Associate (paid)',
+        resource: { kind: 'Link', title: 'MathWorks certification', url: 'https://www.mathworks.com/certification', notes: 'Simulink Onramp certificate is free; the Certified Simulink Associate exam is paid.' } },
+      { name: 'Abaqus', aliases: ['Abaqus/CAE', 'SIMULIA Abaqus'], text: 'Certificate: 3DEXPERIENCE Structural Engineer Associate (paid)',
+        resource: { kind: 'Link', title: 'Dassault Systèmes associate certifications', url: 'https://www.3ds.com/edu/skills/certification/associate', notes: 'SIMULIA structural certification on 3DEXPERIENCE; the standalone Abaqus exam appears to be retired.' } },
+      { name: 'Simcenter HyperMesh (Altair)', aliases: ['HyperMesh', 'Altair HyperMesh', 'Simcenter HyperMesh'], text: 'Certificate: HyperWorks for Pre-Processing Associate Specialist badge (Altair Learning; check cost)',
+        resource: { kind: 'Link', title: 'Altair Learning (eLearning and certification)', url: 'https://altair.com/elearning', notes: 'Courses and badges, including HyperWorks for Pre-Processing. Altair is now part of Siemens; check how badges are issued now.' } },
+      { name: 'Ansys (simulation)', aliases: ['Ansys', 'Ansys Mechanical', 'Ansys Workbench'], text: 'Certificate: Ansys Innovation Course badges (free), then Ansys Mechanical Foundations certification (paid)',
+        resource: { kind: 'Link', title: 'Ansys Innovation Courses', url: 'https://innovationspace.ansys.com/courses', notes: 'Free courses with badges. Ansys is now part of Synopsys; formal certifications run through partners such as CADFEM.' } },
+      // ---------- Code ----------
+      { name: 'Python', text: 'Certificate: PCEP, then PCAP (Python Institute; paid)',
+        resource: { kind: 'Link', title: 'PCEP – Certified Entry-Level Python Programmer', url: 'https://pythoninstitute.org/pcep', notes: 'Entry level; PCAP (associate) follows.' } },
+      { name: 'C++', aliases: ['CPP'], text: 'Certificate: CPE, then CPA (C++ Institute; paid)',
+        resource: { kind: 'Link', title: 'CPE – C++ Certified Entry-Level Programmer', url: 'https://cppinstitute.org/cpe', notes: 'US$69 when checked; CPA from US$325.' } },
+      { name: 'C', aliases: ['C language'], text: 'Certificate: CLE, then CLA (C++ Institute; paid)',
+        resource: { kind: 'Link', title: 'CLE – C Certified Entry-Level Programmer', url: 'https://cppinstitute.org/cle', notes: 'US$69 when checked; CLA from US$325.' } },
+      { name: 'SQL', text: 'Certificate: Kaggle Intro to SQL (free), then Oracle Database SQL 1Z0-071 (paid)',
+        resource: { kind: 'Link', title: 'Kaggle Learn: Intro to SQL', url: 'https://www.kaggle.com/learn/intro-to-sql', notes: 'Free course with a certificate. Oracle 1Z0-071 is the recognised paid exam.' } },
+      { name: 'Computer Science foundations', aliases: ['CS foundations', 'Computer science'], text: 'Certificate: Harvard CS50x (free)',
+        resource: { kind: 'Link', title: 'Harvard CS50x: FAQs (certificate)', url: 'https://cs50.harvard.edu/x/2026/faqs/', notes: 'Free CS50 certificate when you finish CS50x on cs50.harvard.edu; the edX verified certificate is the paid option.' } },
+      { name: 'Git', aliases: ['Git and GitHub', 'GitHub'], text: 'Certificate: GitHub Foundations (paid; check GitHub Education for a student voucher)',
+        resource: { kind: 'Link', title: 'GitHub Foundations certification', url: 'https://learn.microsoft.com/en-us/credentials/certifications/github-foundations', notes: 'Exam run through Microsoft Learn. GitHub Education has offered students a free voucher; check the current terms.' } },
+    ],
+  },
+
 ];
 
 /** Lower-case, drop "(…)" notes and anything that isn't a letter, digit, + or #; modeling → modelling. */
