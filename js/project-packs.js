@@ -249,4 +249,39 @@ export const PROJECT_PACKS = [
       },
     ],
   },
+
+  {
+    // Personal project (20 Dec): the Sahara Village idea combined with the desert greenhouse.
+    // Vault: Skills/Ideas/Architecture/Sahara Village/. No addUntil: it has no deadline, so new trackers get it too.
+    id: '2026-12-sahara-village',
+    projects: [
+      {
+        title: 'Sahara Village + Desert Greenhouse',
+        module: 'Personal', category: 'personal', type: 'Personal project', status: 'not-started',
+        deadline: { date: null, tbc: true, approxMonth: null },
+        description:
+          'Cheap desert architecture for Saharan villages, learnt from the people who lived there first: the Garamantes, ' +
+          "Ghadames, the M'Zab ksour, Djenné and Nubian builders. Earth walls thick enough to hold the day's heat until night, " +
+          'timber-free Nubian vaults, a compact shaded plan, careful water, and an annual maintenance day. ' +
+          'It also tackles the expanding desert (the Sahara grew about 10% from 1920 to 2013) with sand fences, a green belt, ' +
+          'farmer-managed tree regrowth and zaï pits, and combines with the Solar Core desert greenhouse in two tiers: ' +
+          'a cheap village greenhouse everywhere, and a full plant only on a coast with a buyer for the food. ' +
+          'Notes, sources and four Python scripts are in the vault: Ideas › Architecture › Sahara Village.',
+        tasks: [
+          { name: 'Pick a candidate region and gather its climate data (temperatures, rain, winds, dust storms)', due: null },
+          { name: 'Sketch three precedent towns (e.g. Ghadames, a M\'Zab ksar, Djenné)', due: null },
+          { name: 'Write the climate brief and design targets (note 01)', due: null },
+          { name: 'Run the four Practice scripts with the site\'s numbers; choose the wall thickness', due: null },
+          { name: 'Soil and test-brick trial: adobe against CSEB at 3% and 5% cement', due: null },
+          { name: 'Sketch the house module (3.0 m vaulted rooms) and the village block plan', due: null },
+          { name: 'Desert-defence plan: sand fences, green belt, zaï fields, tree regrowth (FMNR)', due: null },
+          { name: 'Village greenhouse concept, linked to the Solar Core Greenhouse (note 09)', due: null },
+          { name: 'CAD model of the vaulted room, the house and the block (Rhino or SolidWorks)', due: null },
+          { name: 'Thermal check of the wall and vault (Python, then Ansys transient)', due: null },
+          { name: 'Blender render of the village in a real desert photograph', due: null },
+          { name: 'Cost and maintenance plan, then the portfolio write-up', due: null },
+        ],
+      },
+    ],
+  },
 ];
